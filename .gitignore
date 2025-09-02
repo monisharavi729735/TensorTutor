@@ -1,0 +1,5 @@
+/chroma_db
+/env
+.env
+/data/genai_textbook.pdf
+# downloaded pdf from https://huggingface.co/datasets/monishar729735/genai_textbook/tree/main
