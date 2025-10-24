@@ -3,6 +3,7 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
 import gradio as gr
 import os
+from groq import Groq
 import requests
 from difflib import SequenceMatcher
 from dotenv import load_dotenv
@@ -64,31 +65,21 @@ def is_irrelevant_or_hallucinated(question, answer):
     return (vague and similarity < 0.3) or (short and similarity < 0.1)
 
 # Mistral fallback (via Groq API)
+client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+
 def try_mistral(prompt):
     try:
-        groq_api_key = os.getenv("GROQ_API_KEY")
-        if not groq_api_key:
-            return None
-        
-        groq_url = "https://api.groq.com/openai/v1/chat/completions"
-        headers = {
-            "Authorization": f"Bearer {groq_api_key}",
-            "Content-Type": "application/json"
-        }
-        payload = {
-            "model": "mixtral-8x7b-32768",
-            "messages": [
+        chat_completion = client.chat.completions.create(
+            messages=[
                 {"role": "system", "content": "You are a helpful assistant."},
                 {"role": "user", "content": prompt}
             ],
-            "temperature": 0.7,
-            "max_tokens": 1024,
-            "stream": False
-        }
-
-        resp = requests.post(groq_url, headers=headers, json=payload)
-        resp.raise_for_status()
-        return resp.json()["choices"][0]["message"]["content"].strip()
+            model="llama-3.3-70b-versatile",
+            temperature=0.7,
+            max_tokens=1024
+        )
+        print("Mistral fallback opted")
+        return chat_completion.choices[0].message.content.strip()
     except Exception as e:
         print(f"Mistral fallback failed: {e}")
         return None
