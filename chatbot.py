@@ -23,7 +23,7 @@ embeddings_model = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
 # Primary model (Gemini)
 llm = ChatGoogleGenerativeAI(
     temperature=0.5,
-    model="gemini-1.5-flash",
+    model="gemini-2.5-flash-lite",
     google_api_key=google_api_key
 )
 
